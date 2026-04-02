@@ -1,0 +1,33 @@
+{% extends 'network/base.html' %}
+{% block title %}Liaisons{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    <section class="card">
+        <h2>Ajouter une liaison</h2>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Enregistrer</button>
+        </form>
+    </section>
+    <section class="card">
+        <h2>Liste des liaisons</h2>
+        <table>
+            <thead><tr><th>Source</th><th>Destination</th><th>Distance</th><th>Coût</th><th>Terrain</th></tr></thead>
+            <tbody>
+                {% for edge in edges %}
+                    <tr>
+                        <td>{{ edge.source }}</td>
+                        <td>{{ edge.target }}</td>
+                        <td>{{ edge.distance_km }} km</td>
+                        <td>{{ edge.cost_usd }} USD</td>
+                        <td>{{ edge.get_terrain_display }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">Aucune liaison enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

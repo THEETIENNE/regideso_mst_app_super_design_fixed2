@@ -1,0 +1,33 @@
+{% extends 'network/base.html' %}
+{% block title %}Simulations{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    <section class="card">
+        <h2>Lancer une simulation</h2>
+        <p>Le moteur exécute l'algorithme de Kruskal sur les liaisons actives du réseau.</p>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Calculer l'ACM</button>
+        </form>
+    </section>
+    <section class="card">
+        <h2>Historique</h2>
+        <table>
+            <thead><tr><th>Titre</th><th>Critère</th><th>Connexe</th><th>Détails</th></tr></thead>
+            <tbody>
+                {% for simulation in simulations %}
+                    <tr>
+                        <td>{{ simulation.title }}</td>
+                        <td>{{ simulation.get_criterion_display }}</td>
+                        <td>{{ simulation.is_connected|yesno:"Oui,Non" }}</td>
+                        <td><a href="{% url 'network:simulation_detail' simulation.id %}">Voir</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucune simulation exécutée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'network/base.html' %}
+{% block title %}Détail simulation{% endblock %}
+{% block extra_head %}
+<script src="https://unpkg.com/vis-network@9.1.9/dist/vis-network.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/vis-network@9.1.9/dist/dist/vis-network.min.css">
+{% endblock %}
+{% block content %}
+<section class="grid grid-2 detail-top">
+    <div class="card">
+        <span class="panel-kicker">Simulation</span>
+        <h2>{{ simulation.title }}</h2>
+        <div class="metrics-list">
+            <div><span>Critère</span><strong>{{ simulation.get_criterion_display }}</strong></div>
+            <div><span>Coût total</span><strong>{{ simulation.total_cost_usd }} USD</strong></div>
+            <div><span>Distance totale</span><strong>{{ simulation.total_distance_km }} km</strong></div>
+            <div><span>Poids total</span><strong>{{ simulation.total_weight }}</strong></div>
+            <div><span>Réseau connexe</span><strong>{{ simulation.is_connected|yesno:"Oui,Non" }}</strong></div>
+        </div>
+    </div>
+    <div class="card graph-mini-card">
+        <div class="section-head"><h2>ACM visuel</h2><a class="btn btn-secondary small" href="{% url 'network:graph' %}?simulation={{ simulation.id }}">Plein écran</a></div>
+        <div id="simulation-graph" class="graph-stage graph-stage--small"></div>
+    </div>
+</section>
+
+<section class="card mt-xl">
+    <div class="section-head"><h2>Arêtes retenues par Kruskal</h2><span class="muted">liaisons conservées dans l’arbre couvrant minimal</span></div>
+    <table>
+        <thead><tr><th>Source</th><th>Destination</th><th>Distance</th><th>Coût</th><th>Poids calculé</th></tr></thead>
+        <tbody>
+            {% for weight, edge in result.selected %}
+                <tr>
+                    <td>{{ edge.source }}</td>
+                    <td>{{ edge.target }}</td>
+                    <td>{{ edge.distance_km }} km</td>
+                    <td>{{ edge.cost_usd }} USD</td>
+                    <td>{{ weight }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">Aucune arête sélectionnée.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+    const payload = {{ graph_payload|safe }};
+    const container = document.getElementById('simulation-graph');
+    new vis.Network(
+        container,
+        {
+            nodes: new vis.DataSet(payload.nodes),
+            edges: new vis.DataSet(payload.edges),
+        },
+        {
+            autoResize: true,
+            height: '100%',
+            physics: { stabilization: { iterations: 120 } },
+            interaction: { hover: true },
+            nodes: {
+                shape: 'dot',
+                font: { face: 'Inter', size: 13, color: '#0f172a' },
+                borderWidth: 0,
+                shadow: true,
+            },
+            edges: {
+                smooth: { type: 'dynamic' },
+                font: { face: 'Inter', size: 10 },
+            },
+        }
+    );
+</script>
+{% endblock %}

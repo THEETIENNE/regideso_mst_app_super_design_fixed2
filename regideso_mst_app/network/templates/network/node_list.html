@@ -1,0 +1,32 @@
+{% extends 'network/base.html' %}
+{% block title %}Nœuds{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    <section class="card">
+        <h2>Ajouter un nœud</h2>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Enregistrer</button>
+        </form>
+    </section>
+    <section class="card">
+        <h2>Liste des nœuds</h2>
+        <table>
+            <thead><tr><th>Nom</th><th>Type</th><th>Code</th><th>Demande</th></tr></thead>
+            <tbody>
+                {% for node in nodes %}
+                    <tr>
+                        <td>{{ node.name }}</td>
+                        <td>{{ node.get_node_type_display }}</td>
+                        <td>{{ node.code }}</td>
+                        <td>{{ node.demand_m3 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucun nœud enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

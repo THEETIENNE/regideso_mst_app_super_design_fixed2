@@ -1,0 +1,107 @@
+{% extends 'network/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<section class="grid grid-4 stats-grid">
+    <div class="card stat stat-primary"><h3>Nœuds</h3><strong>{{ nodes_count }}</strong><span>points du réseau</span></div>
+    <div class="card stat"><h3>Liaisons</h3><strong>{{ edges_count }}</strong><span>connexions possibles</span></div>
+    <div class="card stat"><h3>Simulations</h3><strong>{{ simulations_count }}</strong><span>résultats enregistrés</span></div>
+    <div class="card stat"><h3>Demande totale</h3><strong>{{ total_demand }} m³/j</strong><span>volume cumulé</span></div>
+</section>
+
+<section class="grid grid-2 mt-xl">
+    <div class="card panel-hero">
+        <span class="panel-kicker">Lecture métier</span>
+        <h2>Une vision claire du problème d’optimisation</h2>
+        <p>La plateforme transforme la distribution d’eau en graphe lisible : les nœuds représentent les zones ou infrastructures, les liaisons représentent les conduites, et les poids traduisent les coûts ou les distances.</p>
+        <div class="mini-feature-list">
+            <div><strong>Graphe interactif</strong><span>lecture visuelle immédiate du réseau</span></div>
+            <div><strong>Algorithme de Kruskal</strong><span>sélection des liaisons minimales</span></div>
+            <div><strong>Admin groupe</strong><span>gestion des membres depuis l’interface Django</span></div>
+        </div>
+        {% if latest_simulation %}
+            <div class="soft-panel">
+                <strong>Dernière simulation :</strong>
+                <a href="{% url 'network:simulation_detail' latest_simulation.id %}">{{ latest_simulation.title }}</a>
+                <p>Coût total : {{ latest_simulation.total_cost_usd }} USD · Distance : {{ latest_simulation.total_distance_km }} km</p>
+            </div>
+        {% else %}
+            <div class="soft-panel">Aucune simulation n'a encore été lancée.</div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="section-head">
+            <div>
+                <span class="panel-kicker">Répartition</span>
+                <h2>Types de nœuds</h2>
+            </div>
+            <a class="btn btn-secondary small" href="{% url 'network:graph' %}">Ouvrir le graphe</a>
+        </div>
+        <table>
+            <thead><tr><th>Type</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for item in node_types %}
+                    <tr><td>{{ item.node_type }}</td><td>{{ item.total }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="2">Aucune donnée</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="grid grid-2 mt-xl">
+    <div class="card">
+        <div class="section-head"><h2>Derniers nœuds</h2><span class="muted">vue synthétique</span></div>
+        <table>
+            <thead><tr><th>Nom</th><th>Type</th><th>Demande</th></tr></thead>
+            <tbody>
+                {% for node in recent_nodes %}
+                    <tr><td>{{ node.name }}</td><td>{{ node.get_node_type_display }}</td><td>{{ node.demand_m3 }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="3">Aucun nœud</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="section-head"><h2>Dernières liaisons</h2><span class="muted">coûts et distances</span></div>
+        <table>
+            <thead><tr><th>Source</th><th>Destination</th><th>Coût</th></tr></thead>
+            <tbody>
+                {% for edge in recent_edges %}
+                    <tr><td>{{ edge.source }}</td><td>{{ edge.target }}</td><td>{{ edge.cost_usd }} USD</td></tr>
+                {% empty %}
+                    <tr><td colspan="3">Aucune liaison</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="mt-xl">
+    <div class="section-head section-head--stack">
+        <div>
+            <span class="panel-kicker">Groupe de travail</span>
+            <h2>Équipe projet</h2>
+            <p class="muted">Les membres peuvent être ajoutés, modifiés ou réorganisés depuis l’espace d’administration Django.</p>
+        </div>
+        <a class="btn btn-secondary small" href="/admin/network/teammember/">Gérer les membres dans l’admin</a>
+    </div>
+    <div class="team-grid">
+        {% for member in team_members %}
+            <article class="card team-card">
+                <div class="team-avatar">{{ member.full_name|slice:':1' }}</div>
+                <div>
+                    <h3>{{ member.full_name }}</h3>
+                    <p class="team-role">{{ member.role }}</p>
+                    {% if member.highlight %}<span class="tag">{{ member.highlight }}</span>{% endif %}
+                    {% if member.short_bio %}<p>{{ member.short_bio }}</p>{% endif %}
+                    {% if member.email %}<a href="mailto:{{ member.email }}">{{ member.email }}</a>{% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="card empty-card">Aucun membre n’est encore affiché. Ajoute-les dans l’admin Django.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

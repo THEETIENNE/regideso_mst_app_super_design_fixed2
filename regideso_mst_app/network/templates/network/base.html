@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}REGIDESO Optimisation{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'network/css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="hero-topbar">
+        <div class="hero-topbar__inner container">
+            <div class="brand-block">
+                <div class="brand-kicker">REGIDESO · Recherche Opérationnelle · Kruskal</div>
+                <h1>Optimisation visuelle du réseau de distribution d’eau</h1>
+                <p>Une plateforme académique et démonstrative pour modéliser un réseau, exécuter l’arbre couvrant minimal et présenter clairement les résultats.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{% url 'network:graph' %}">Voir le graphe</a>
+                    <a class="btn btn-secondary" href="{% url 'network:simulation_list' %}">Lancer une simulation</a>
+                </div>
+            </div>
+            <div class="hero-badge-card">
+                <span class="badge">Projet hébergé en ligne</span>
+                <strong>Propulsé par Etienne Kabongo</strong>
+                <p>Interface modernisée pour la démonstration du groupe et la soutenance.</p>
+            </div>
+        </div>
+        <nav class="main-nav container">
+            <a href="{% url 'network:dashboard' %}">Tableau de bord</a>
+            <a href="{% url 'network:graph' %}">Graphe réseau</a>
+            <a href="{% url 'network:node_list' %}">Nœuds</a>
+            <a href="{% url 'network:edge_list' %}">Liaisons</a>
+            <a href="{% url 'network:simulation_list' %}">Simulations</a>
+            <a href="{% url 'network:seed_demo' %}">Charger la démo</a>
+            <a href="/admin/">Admin</a>
+        </nav>
+    </header>
+
+    <main class="container page-shell">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer container">
+        <div>
+            <strong>REGIDESO Optimisation</strong>
+            <p>Application de démonstration pour la planification d’un réseau d’eau par arbre couvrant minimal.</p>
+        </div>
+        <div class="footer-credit">
+            <span>Hébergée et propulsée par</span>
+            <strong>Etienne Kabongo</strong>
+        </div>
+    </footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
